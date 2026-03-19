@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  ExternalLink,
   LoaderCircle,
   RefreshCcw,
   Search,
@@ -23,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PriceChart } from "@/components/price-chart";
 import { AssetAllocationChart } from "@/components/asset-allocation-chart";
+import { ChatPanel } from "@/components/chat-panel";
 
 function Section({
   title,
@@ -106,6 +108,30 @@ function FiftyTwoWeekBar({
       </p>
     </div>
   );
+}
+
+function buildChatContext(data: FundAnalysisResponse): string {
+  const parts: string[] = [
+    `Fund: ${data.fundName} (${data.symbol})`,
+    `Type: ${data.fundType} | Objective: ${data.fundObjective}`,
+    `Price: ${data.price !== null ? `$${data.price}` : "N/A"}`,
+    `Expense Ratio: ${data.expenseRatio !== null ? `${data.expenseRatio}%` : "N/A"}`,
+    `Actively Managed: ${data.isActivelyManaged ? "Yes" : "No"}`,
+    `Benchmark: ${data.benchmarkIndex}`,
+  ];
+  if (data.beta !== null) parts.push(`Beta: ${data.beta}`);
+  if (data.sharpeRatio !== null) parts.push(`Sharpe Ratio: ${data.sharpeRatio}`);
+  if (data.turnoverRate !== null) parts.push(`Turnover: ${data.turnoverRate}%`);
+  if (data.top10Concentration !== null) parts.push(`Top 10 Concentration: ${data.top10Concentration}%`);
+  if (data.managers.length > 0) {
+    parts.push(`Managers: ${data.managers.map((m) => `${m.name} (${m.tenure_years}yr)`).join(", ")}`);
+  }
+  if (data.assetAllocation.length > 0) {
+    parts.push(`Allocation: ${data.assetAllocation.map((a) => `${a.category} ${a.percentage}%`).join(", ")}`);
+  }
+  if (data.overview) parts.push(`Overview: ${data.overview.slice(0, 500)}`);
+  if (data.activeCommentary) parts.push(`Commentary: ${data.activeCommentary.slice(0, 300)}`);
+  return parts.join("\n");
 }
 
 export function FundAnalysisDashboard() {
@@ -405,10 +431,23 @@ export function FundAnalysisDashboard() {
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4a8c72]/20 text-[#7fb299]">
                           <Users className="h-5 w-5" />
                         </div>
-                        <div>
-                          <p className="font-medium text-slate-50">
-                            {manager.name}
-                          </p>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-slate-50">
+                              {manager.name}
+                            </p>
+                            {manager.linkedin_url ? (
+                              <a
+                                href={manager.linkedin_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center rounded-md p-1 text-slate-500 transition-colors hover:bg-white/5 hover:text-[#0a66c2]"
+                                title="View LinkedIn profile"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            ) : null}
+                          </div>
                           <p className="text-xs text-slate-500">
                             {manager.tenure_years > 0
                               ? `${manager.tenure_years} year${manager.tenure_years !== 1 ? "s" : ""} tenure`
@@ -507,6 +546,9 @@ export function FundAnalysisDashboard() {
                   </div>
                 )}
               </Section>
+
+              {/* Chat */}
+              <ChatPanel symbol={data.symbol} context={buildChatContext(data)} />
             </div>
           ) : null}
 

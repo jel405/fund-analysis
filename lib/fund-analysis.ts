@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 
 const FMP_BASE_URL = "https://financialmodelingprep.com";
-const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-2.5-flash";
 
 // --- Types ---
 
@@ -13,6 +13,7 @@ export type PricePoint = {
 export type ManagerItem = {
   name: string;
   tenure_years: number;
+  linkedin_url: string | null;
 };
 
 export type AssetAllocationItem = {
@@ -85,7 +86,7 @@ type GeminiResponse = {
   twelve_b1_fee: number | null;
   fund_objective: string;
   overview: string;
-  managers: Array<{ name: string; tenure_years: number }>;
+  managers: Array<{ name: string; tenure_years: number; linkedin_url: string | null }>;
   turnover_rate: number | null;
   top_10_concentration: number | null;
   beta: number | null;
@@ -105,7 +106,7 @@ function getFmpApiKey() {
   return key;
 }
 
-function getGeminiClient() {
+export function getGeminiClient() {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
   return new GoogleGenAI({ apiKey: key });
@@ -191,7 +192,7 @@ Return a JSON object with EXACTLY these keys:
 - twelve_b1_fee: 12b-1 fee as a percentage number, or null if not applicable
 - fund_objective: one of "Growth", "Income", "Capital Preservation", or "Blend"
 - overview: 2-3 paragraphs (as a single string) giving an intelligent overview of the fund's strategy, what makes it notable, and who it is for. Do NOT just repeat the raw description.
-- managers: array of objects with "name" (string) and "tenure_years" (number). Include the most notable fund managers.
+- managers: array of objects with "name" (string), "tenure_years" (number), and "linkedin_url" (string or null, a LinkedIn profile URL if you can determine it). Include the most notable fund managers.
 - turnover_rate: annual portfolio turnover as a percentage number, or null
 - top_10_concentration: percentage of assets in top 10 holdings (e.g. 25.5), or null
 - beta: fund beta vs benchmark, or null
@@ -337,6 +338,7 @@ export async function analyzeFund(
       ? data.managers.map((m) => ({
           name: String(m.name ?? "Unknown"),
           tenure_years: safeNumber(m.tenure_years) ?? 0,
+          linkedin_url: typeof m.linkedin_url === "string" ? m.linkedin_url : null,
         }))
       : [],
     turnoverRate: safeNumber(data.turnover_rate),
