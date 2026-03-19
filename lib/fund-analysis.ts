@@ -69,7 +69,7 @@ type FmpProfile = {
 type FmpQuote = {
   price?: number;
   change?: number;
-  changesPercentage?: number;
+  changePercentage?: number;
   volume?: number;
   dayLow?: number;
   dayHigh?: number;
@@ -321,7 +321,7 @@ export async function analyzeFund(
     fundObjective: normalizeObjective(data.fund_objective),
     price: safeNumber(quote?.price),
     change: safeNumber(quote?.change),
-    changePercentage: safeNumber(quote?.changesPercentage),
+    changePercentage: safeNumber(quote?.changePercentage),
     dayLow: safeNumber(quote?.dayLow),
     dayHigh: safeNumber(quote?.dayHigh),
     yearLow: safeNumber(quote?.yearLow),
